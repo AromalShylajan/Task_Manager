@@ -1,0 +1,43 @@
+import React, { useState } from "react";
+import axios from "axios";
+
+const TaskForm = ({ onTaskAdded }) => {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title) return alert("Title is required");
+
+    const res = await axios.post("http://localhost:5000/api/tasks", {
+      title,
+      description,
+    });
+    onTaskAdded(res.data);
+    setTitle("");
+    setDescription("");
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="mb-4">
+      <input
+        type="text"
+        placeholder="Task title"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className="form-control mb-2"
+      />
+      <textarea
+        placeholder="Description (optional)"
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        className="form-control mb-2"
+      ></textarea>
+      <button type="submit" className="btn btn-primary w-100">
+        Add Task
+      </button>
+    </form>
+  );
+};
+
+export default TaskForm;

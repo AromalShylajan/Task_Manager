@@ -1,0 +1,36 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import TaskForm from "./components/TaskForm";
+import TaskList from "./components/TaskList";
+
+function App() {
+  const [tasks, setTasks] = useState([]);
+
+  const fetchTasks = async () => {
+    const res = await axios.get("http://localhost:5000/api/tasks");
+    setTasks(res.data);
+  };
+
+  useEffect(() => {
+    fetchTasks();
+  }, []);
+
+  const handleTaskAdded = (task) => setTasks([...tasks, task]);
+  const handleTaskDeleted = (id) => setTasks(tasks.filter((t) => t._id !== id));
+  const handleTaskUpdated = (updated) =>
+    setTasks(tasks.map((t) => (t._id === updated._id ? updated : t)));
+
+  return (
+    <div className="container mt-5">
+      <h2 className="text-center mb-4">Task Manager</h2>
+      <TaskForm onTaskAdded={handleTaskAdded} />
+      <TaskList
+        tasks={tasks}
+        onTaskDeleted={handleTaskDeleted}
+        onTaskUpdated={handleTaskUpdated}
+      />
+    </div>
+  );
+}
+
+export default App;
